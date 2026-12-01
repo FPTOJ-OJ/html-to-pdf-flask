@@ -4,3 +4,4 @@ test.html
 env
 __pycache__
 test.pdf
+*.bak

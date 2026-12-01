@@ -62,6 +62,13 @@ sudo supervisorctl restart html-to-pdf-flask
 - `BASE_PATH`: Thư mục gốc của FPTOJ Site (ví dụ `/home/kien/site`). Các đường dẫn tương đối như `/static/...`, `/userdata/...` sẽ được tự động ánh xạ sang `file://<BASE_PATH>/...` để Chromium nạp CSS/JS/font/SVG trực tiếp từ đĩa.
 - `PLAYWRIGHT_BROWSERS_PATH`: Đường dẫn chứa trình duyệt Chromium của Playwright (rất cần thiết nếu Supervisor chạy dưới user khác user đã cài `playwright install chromium`).
 - `PDF_SCALE`: Tỷ lệ thu phóng khi xuất PDF (`0.1` – `2.0`, mặc định `0.75` tức `75%`).
+- `BROWSER_IDLE_SECS`: Tự tắt hẳn Chromium + Playwright driver khi không có request trong ngần này giây (mặc định `120`). Browser chỉ được bật lại ở request kế tiếp. Đặt `0` để luôn giữ browser nóng (không khuyến nghị vì tốn ~300 MB/worker).
+- `BROWSER_MAX_AGE_SECS` / `BROWSER_MAX_REQUESTS`: Recycle browser sau tối đa ngần này giây / số request (mặc định `1800` / `100`).
+- `MAX_CONCURRENT_RENDERS`: Số request render đồng thời tối đa mỗi worker trước khi trả `503` (mặc định `2`).
+
+> **RAM:** mỗi worker chỉ bật browser khi cần. Khi rảnh quá `BROWSER_IDLE_SECS`, toàn bộ Chromium bị đóng nên dịch vụ gần như không chiếm RAM. Request đầu tiên sau thời gian rảnh sẽ chậm thêm ~0.5–1s để khởi động lại browser.
+
+Kiểm tra sức khoẻ: `GET /healthz` trả JSON gồm `browser.running`, `browser.idle_secs`, `browser.last_recycle`, số request đã phục vụ...
 
 ---
 
