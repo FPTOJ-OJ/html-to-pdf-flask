@@ -66,6 +66,8 @@ sudo supervisorctl restart html-to-pdf-flask
 - `BROWSER_MAX_AGE_SECS` / `BROWSER_MAX_REQUESTS`: Recycle browser sau tối đa ngần này giây / số request (mặc định `1800` / `100`).
 - `MAX_CONCURRENT_RENDERS`: Số request render đồng thời tối đa mỗi worker trước khi trả `503` (mặc định `2`).
 
+**Chạy dưới user không đặc quyền:** đặt `user=kien` (hoặc user riêng) trong file supervisor để Chromium không chạy bằng root. Khi đó user này cần đọc được `BASE_PATH`, `PLAYWRIGHT_BROWSERS_PATH` và ghi được file log (supervisor mở log hộ nên chỉ cần quyền đọc).
+
 > **RAM:** mỗi worker chỉ bật browser khi cần. Khi rảnh quá `BROWSER_IDLE_SECS`, toàn bộ Chromium bị đóng nên dịch vụ gần như không chiếm RAM. Request đầu tiên sau thời gian rảnh sẽ chậm thêm ~0.5–1s để khởi động lại browser.
 
 Kiểm tra sức khoẻ: `GET /healthz` trả JSON gồm `browser.running`, `browser.idle_secs`, `browser.last_recycle`, số request đã phục vụ...
